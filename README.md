@@ -40,7 +40,7 @@ The full walk is in [docs/JUDGES.md](docs/JUDGES.md).
 
 Teams and their members come from the Teamwork Graph curated queries `atlassianUserInTeams` and `atlassianTeamMembers`, called as the signed-in person. If the graph returns no teams, routing is done by hand.
 
-The app has no external backend and declares no outbound network access. Script data stays inside Atlassian.
+The app has no external backend and declares no outbound network access. Script data stays inside Atlassian. What is stored and how to delete it is in [PRIVACY.md](PRIVACY.md).
 
 ## What the agent can and cannot do
 
