@@ -54,7 +54,7 @@ function RoutingForm({ found, onSaved }: { found: TeamsResult; onSaved: () => Pr
             return (
               <tr key={language.code}>
                 <td>{language.name}</td>
-                <td>
+                <td data-label={copy.routing.columns.team}>
                   <Select<{ label: string; value: string }>
                     aria-label={`${language.name}: ${copy.routing.columns.team}`} isClearable isDisabled={found.teams.length === 0} placeholder=""
                     options={found.teams.map((entry) => ({ label: entry.name, value: entry.id }))}
@@ -66,8 +66,8 @@ function RoutingForm({ found, onSaved }: { found: TeamsResult; onSaved: () => Pr
                   {hint && route.team?.id === hint.team.id && <p className="hint">{found.source === "teamwork_graph" ? copy.routing.suggested(hint.match) : copy.routing.suggestedDirectory(hint.match)}</p>}
                   {team && members.length === 0 && <p className="hint">{copy.routing.noMembers}</p>}
                 </td>
-                <td><PersonPicker label={`${language.name}: ${copy.routing.columns.lead}`} value={route.lead} suggestions={members} onChange={(lead) => change(language.code, { lead })} /></td>
-                <td><PeoplePicker label={`${language.name}: ${copy.routing.columns.reviewers}`} value={route.reviewers} suggestions={members} onChange={(reviewers) => change(language.code, { reviewers })} /></td>
+                <td data-label={copy.routing.columns.lead}><PersonPicker label={`${language.name}: ${copy.routing.columns.lead}`} value={route.lead} suggestions={members} onChange={(lead) => change(language.code, { lead })} /></td>
+                <td data-label={copy.routing.columns.reviewers}><PeoplePicker label={`${language.name}: ${copy.routing.columns.reviewers}`} value={route.reviewers} suggestions={members} onChange={(reviewers) => change(language.code, { reviewers })} /></td>
               </tr>
             );
           })}
