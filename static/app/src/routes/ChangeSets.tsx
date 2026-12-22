@@ -43,6 +43,7 @@ export function ChangeSetPage({ changeSetId, code }: { changeSetId: string; code
   const loaded = useLoad(() => call("getChangeSet", { changeSetId }), changeSetId);
   const [rovo, setRovo] = useState<boolean | null>(null);
   const { data } = loaded;
+  const [opened, setOpened] = useState<string | null>(null);
   useEffect(() => { void host.rovoAvailable().then(setRovo); }, []);
 
   // Proposals from Rovo Chat arrive while the page is open, so rows without one are refreshed.
@@ -54,13 +55,18 @@ export function ChangeSetPage({ changeSetId, code }: { changeSetId: string; code
     return () => clearInterval(timer);
   }, [waiting, rovo, refresh]);
 
+  // The language opened first stays open after its last line is decided.
+  const first = production.languages.find((language) =>
+    data?.items.some((item) => item.code === language.code && item.status === "needs_verdict" && !item.carriedInto))?.code ?? null;
+  useEffect(() => { setOpened((current) => current ?? first); }, [first]);
+
   if (loaded.error && !data) return <Failure message={loaded.error} retry={() => void loaded.reload()} />;
   if (!data) return <Skeleton />;
   const { changeSet, items } = data;
   const cost = changeSetCost(items, production.languages);
   const band = copy.changes.band;
   const waitingIn = (language: string) => items.filter((item) => item.code === language && item.status === "needs_verdict" && !item.carriedInto).length;
-  const active = production.languages.find((language) => language.code === code)
+  const active = production.languages.find((language) => language.code === (code ?? opened))
     ?? production.languages.find((language) => waitingIn(language.code) > 0) ?? production.languages[0];
   const others = changeSet.changes.filter((change) => change.kind !== "edited");
   const update = async () => { await Promise.all([loaded.reload(), reload()]); };
