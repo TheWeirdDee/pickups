@@ -90,7 +90,7 @@ export function pageBody(input: {
 }): string {
   const { headers, rows } = pickupTable(input.production, input.code, input.items, input.lines);
   const jira = input.parentKey ? ` Jira: ${escapeHtml(input.parentKey)}.` : "";
-  return `<p>${input.items.length} lines to re-record.${jira} The spreadsheet is attached to this page.</p>${table(headers, rows)}`;
+  return `<p>${input.items.length} ${input.items.length === 1 ? "line" : "lines"} to re-record.${jira} The spreadsheet is attached to this page.</p>${table(headers, rows)}`;
 }
 
 export function reportBody(headline: string, headers: string[], rows: string[][], footer: string): string {
