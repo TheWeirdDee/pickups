@@ -131,6 +131,8 @@ export interface Production {
   id: string;
   name: string;
   practice: boolean;
+  /** False while an import is still sending its rows. */
+  ready: boolean;
   createdAt: string;
   createdBy: Actor;
   lock: { by: Actor; at: string } | null;
@@ -141,6 +143,7 @@ export interface Production {
   confluence: ConfluenceTarget | null;
   productionPageId: string | null;
   nextChangeSet: number;
+  nextLine: number;
   /** Line the practice production points people to first. */
   highlightLineId: string | null;
 }
@@ -246,4 +249,20 @@ export interface EditLogEntry {
   value: string;
   by: Actor;
   at: string;
+}
+
+/** Edits a producer has set aside to save together. */
+export interface DraftEdit {
+  masterLineId: string;
+  rev: number;
+  speaker: string;
+  text: string;
+  limit: Decimal | null;
+  notes: string;
+}
+
+export interface Draft {
+  id: string;
+  productionId: string;
+  edits: DraftEdit[];
 }
