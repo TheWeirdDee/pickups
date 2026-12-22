@@ -1,0 +1,29 @@
+{
+  "name": "pickups",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint src tests static/app/src",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p static/app",
+    "test": "vitest run",
+    "build": "npm --prefix static/app run build",
+    "dev": "npm --prefix static/app run dev"
+  },
+  "dependencies": {
+    "@forge/api": "8.6.1",
+    "@forge/resolver": "2.0.2",
+    "@forge/sql": "4.0.13"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "exceljs": "4.4.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
