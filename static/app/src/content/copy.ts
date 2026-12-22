@@ -124,7 +124,7 @@ export const copy = {
     pendingNothing: (language: string) => `Nothing was recorded in ${language} for these lines. Approve the new translations and no pickup is needed.`,
     noLines: (language: string) => `These lines have no ${language} text.`,
     noRovo: "Rovo is not available on this site. Review each line here.",
-    copyPrompt: "Rovo Chat did not open. Paste this into Rovo Chat with the Pickups agent:",
+    copyPrompt: "If Rovo Chat does not open, choose the Pickups agent in Rovo Chat and paste this:",
     notReviewer: "Only the listed reviewers can approve this language.",
     needVerdicts: (n: number) => `${s(n, "line")} still ${n === 1 ? "needs" : "need"} a verdict.`,
     sending: (done: number, total: number) => `Creating sub-tasks: ${done} of ${total}`,

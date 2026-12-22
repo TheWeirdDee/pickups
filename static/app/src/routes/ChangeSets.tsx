@@ -123,12 +123,9 @@ function LanguageTab({ view, language, rovo, onChange }: { view: ChangeSetView; 
 
   const ask = async () => {
     const text = copy.changes.prompt(changeSet.id, language.name);
-    try {
-      await host.askAgent(text);
-      setPrompt(null);
-    } catch {
-      setPrompt(text);
-    }
+    // Atlassian does not always report a chat that stayed closed, so the request is shown either way.
+    setPrompt(text);
+    await host.askAgent(text).catch((error: unknown) => { console.error("askAgent", error); });
   };
   const run = () => action.run(async () => {
     await send(changeSet, language, view.items);
@@ -189,7 +186,7 @@ function LanguageTab({ view, language, rovo, onChange }: { view: ChangeSetView; 
         </div>
       )}
       {notice && <p className="hint" role="status">{notice}</p>}
-      {prompt && <Note><p>{copy.changes.copyPrompt}</p><code>{prompt}</code></Note>}
+      {prompt && undecided.some((item) => !item.proposal) && <Note><p>{copy.changes.copyPrompt}</p><code>{prompt}</code></Note>}
       {choosing && (
         <section className="panel">
           <Heading as="h3" size="small">{copy.changes.choose}</Heading>

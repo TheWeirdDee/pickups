@@ -6,6 +6,13 @@ modules:
       resource: main
       resolver:
         function: resolver
+  jira:globalPage:
+    - key: pickups-jira-page
+      title: Pickups
+      layout: blank
+      resource: main
+      resolver:
+        function: resolver
   rovo:agent:
     - key: pickups-agent
       name: Pickups
