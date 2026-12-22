@@ -11,6 +11,8 @@ Run on 22 December 2026 on a Forge demo site with Jira, Confluence and Rovo, sig
 | Edit HC-012, "forty" to "thirty" | 4 of 6 languages already recorded, EUR 375.62 to record them again, matching a hand calculation |
 | Save and create pickups | CS-2 with 1 line and 6 language-lines |
 | Agent review of CS-2 for French in Rovo Chat | One proposal: re-record, "Arrêtez le travail quand le vent dépasse trente kilomètres à l'heure.", because the wind limit changed |
+| Approve the French proposal | The line moved to approved, with a confirmed cost of EUR 85.14 |
+| Send pickups to French | One Jira parent with one sub-task, one Confluence pickup script page and the spreadsheet |
 
 The deployed version was reported by the Forge CLI as eligible for the Runs on Atlassian program.
 
