@@ -125,6 +125,7 @@ export function ImportMaster() {
       }),
       removed,
       positions: matched.map(({ line, match }) => [line.id, order.get(match.row) ?? 0]),
+      revs: Object.fromEntries((lines ?? []).map((line) => [line.id, line.rev])),
     };
     const body = JSON.stringify(plan);
     const stageId = crypto.randomUUID().slice(0, 8);

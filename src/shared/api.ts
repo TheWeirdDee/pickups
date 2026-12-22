@@ -122,6 +122,8 @@ export interface ImportPlan {
   added: { row: ImportRow; position: number }[];
   removed: string[];
   positions: [masterLineId: string, position: number][];
+  /** Revision of each existing line when the import was reviewed. */
+  revs: Record<string, number>;
 }
 
 export interface RoutingInput {

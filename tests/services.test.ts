@@ -276,6 +276,7 @@ describe("import", () => {
     const { changeSetId } = await commit({
       changed: [{ masterLineId: b.id, edit: { speaker: b.speaker, text: "It takes about thirty minutes.", limit: b.limit, notes: b.notes }, kept: {} }],
       added: [{ row: row(20, "A brand new line."), position: 20 }], removed: [a.id], positions: [[c.id, 1]],
+      revs: Object.fromEntries(lines.map((line) => [line.id, line.rev])),
     });
     const view = await viewChangeSet(world.deps, changeSetId ?? "");
     expect(view.changeSet.changes.map((change) => change.kind)).toEqual(["edited", "removed", "added"]);

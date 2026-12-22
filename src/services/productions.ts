@@ -1,6 +1,7 @@
 import type { LanguageConfig, Production } from "../core/types";
 import type { ChangeSetSummary, Payload, ProductionSummary, ProductionView, Result } from "../shared/api";
 import type { Deps } from "./deps";
+import { recoverSave, withMaster } from "./commit";
 import { changeSetCost } from "../core/cost";
 import { isDecimal, toScaled } from "../core/decimal";
 import { newLine } from "../core/changes";
@@ -74,6 +75,7 @@ export async function addLines(deps: Deps, input: Payload<"addLines">): Promise<
 }
 
 export async function viewProduction(deps: Deps, productionId: string): Promise<ProductionView> {
+  await recoverSave(deps, productionId);
   const production = await getProduction(deps, productionId);
   const [changeSets, items, draft, ledger] = await Promise.all([
     deps.store.list("change_sets", { productionId }),
@@ -97,15 +99,17 @@ export async function viewProduction(deps: Deps, productionId: string): Promise<
 }
 
 export async function lockMaster(deps: Deps, productionId: string): Promise<Result<"lockMaster">> {
-  const lines = await allLines(deps, productionId);
-  await deps.store.put("master_lines", lines.map(pinAll));
-  const lock = { by: await deps.jira.me(), at: deps.now() };
-  await changeProduction(deps, productionId, (current) => ({ ...current, lock: current.lock ?? lock }));
+  await withMaster(deps, productionId, async () => {
+    const lines = await allLines(deps, productionId);
+    await deps.store.put("master_lines", lines.map(pinAll));
+    const lock = { by: await deps.jira.me(), at: deps.now() };
+    await changeProduction(deps, productionId, (current) => ({ ...current, lock: current.lock ?? lock }));
+  });
   return { ok: true };
 }
 
 export async function unlockMaster(deps: Deps, productionId: string): Promise<Result<"unlockMaster">> {
-  await changeProduction(deps, productionId, (current) => ({ ...current, lock: null }));
+  await withMaster(deps, productionId, () => changeProduction(deps, productionId, (current) => ({ ...current, lock: null })));
   return { ok: true };
 }
 

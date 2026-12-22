@@ -1,22 +1,24 @@
 import type { ChangeSet, LanguageSend, LedgerEntry, PickupItem, Production } from "../core/types";
 import type { Payload, Result } from "../shared/api";
 import type { Deps, IssueInput } from "./deps";
-import { UserError, allLines, changeItem, getProduction, languageOf } from "./deps";
+import { UserError, allLines, changeItem, changeProduction, getProduction, languageOf } from "./deps";
 import { mayReview } from "./review";
 import {
   escapeHtml, pageBody, pageTitle, parentDescription, parentSummary, subtaskDescription, subtaskSummary,
 } from "./documents";
+import { claimIsLive } from "./commit";
 
 /** Sub-tasks per call, so one call stays well inside the function time limit. */
 const SUBTASKS_PER_STEP = 20;
 
 const EMPTY: LanguageSend = { parentKey: null, pageId: null, pageUrl: null, spreadsheetAttached: false, finishedAt: null };
 
-async function changeSend(deps: Deps, changeSetId: string, code: string, change: Partial<LanguageSend>): Promise<ChangeSet> {
+async function changeSend(deps: Deps, changeSetId: string, code: string, change: Partial<LanguageSend> | ((send: LanguageSend) => Partial<LanguageSend>)): Promise<ChangeSet> {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const current = await deps.store.get("change_sets", changeSetId);
     if (!current) throw new UserError("This change set no longer exists.");
-    const next = { ...current, sends: { ...current.sends, [code]: { ...EMPTY, ...current.sends[code], ...change } } };
+    const send = { ...EMPTY, ...current.sends[code] };
+    const next = { ...current, sends: { ...current.sends, [code]: { ...send, ...(typeof change === "function" ? change(send) : change) } } };
     if (await deps.store.swap("change_sets", next, current.rev)) return next;
   }
   throw new UserError("Someone else is saving this change set. Try again.");
@@ -65,8 +67,7 @@ async function productionPage(deps: Deps, production: Production): Promise<strin
     title: `${production.name}: pickups`, body: `<p>Pickup scripts for ${escapeHtml(production.name)}, one page per language and change set.</p>`,
   });
   await remember(deps, production.id, "confluence_page", [page.id]);
-  const current = await getProduction(deps, production.id);
-  await deps.store.put("productions", [{ ...current, productionPageId: page.id }]);
+  await changeProduction(deps, production.id, (current) => ({ ...current, productionPageId: page.id }));
   return page.id;
 }
 
@@ -75,6 +76,24 @@ async function productionPage(deps: Deps, production: Production): Promise<strin
  * it exists and existing sub-tasks are read back first, so a retry creates only what is missing.
  */
 export async function sendStep(deps: Deps, input: Payload<"sendStep">): Promise<Result<"sendStep">> {
+  return withSend(deps, input.changeSetId, input.code, () => sendNext(deps, input));
+}
+
+/** Lets one request at a time create Jira and Confluence items for a language. */
+async function withSend<T>(deps: Deps, changeSetId: string, code: string, work: () => Promise<T>): Promise<T> {
+  const token = deps.newId();
+  await changeSend(deps, changeSetId, code, (send) => {
+    if (send.claim && claimIsLive(deps, send.claim.at)) throw new UserError("This language is already being sent. Wait a moment and try again.");
+    return { claim: { token, at: deps.now() } };
+  });
+  try {
+    return await work();
+  } finally {
+    await changeSend(deps, changeSetId, code, (send) => (send.claim?.token === token ? { claim: null } : {}));
+  }
+}
+
+async function sendNext(deps: Deps, input: Payload<"sendStep">): Promise<Result<"sendStep">> {
   const changeSet = await deps.store.get("change_sets", input.changeSetId);
   if (!changeSet) throw new UserError("This change set no longer exists.");
   const production = await getProduction(deps, changeSet.productionId);
@@ -113,15 +132,17 @@ export async function sendStep(deps: Deps, input: Payload<"sendStep">): Promise<
       for (const [index, item] of batch.entries()) {
         const key = keys[index];
         if (!key) continue;
-        await saveKey(deps, production, item, key);
+        const linked = production.jira.subtaskTypeId !== null;
+        await saveKey(deps, production, item, key, linked);
         item.jiraIssueKey = key;
-        if (!production.jira.subtaskTypeId) await deps.jira.linkTo(parentKey, key);
+        item.jiraLinked = linked;
       }
       const created = pickups.filter((item) => item.jiraIssueKey !== null).length;
       if (created < pickups.length || error) return progress(created, error);
     }
   }
 
+  await linkWaiting(deps, pickups, parentKey);
   const send = { ...EMPTY, ...changeSet.sends[code], parentKey };
   if (!send.pageId) {
     const lines = new Map((await allLines(deps, production.id)).map((line) => [line.id, line]));
@@ -137,11 +158,21 @@ export async function sendStep(deps: Deps, input: Payload<"sendStep">): Promise<
   return progress(pickups.length, null, true, send);
 }
 
-async function saveKey(deps: Deps, production: Production, item: PickupItem, key: string): Promise<void> {
+async function saveKey(deps: Deps, production: Production, item: PickupItem, key: string, linked = true): Promise<void> {
   await remember(deps, production.id, "jira_subtask", [key]);
   await changeItem(deps, item.id, (current) => ({
-    ...current, jiraIssueKey: key, jiraMissing: false, status: current.status === "approved" ? "sent" : current.status,
+    ...current, jiraIssueKey: key, jiraMissing: false, jiraLinked: linked, status: current.status === "approved" ? "sent" : current.status,
   }));
+}
+
+/** Links tasks whose key was saved before their link was made. */
+async function linkWaiting(deps: Deps, items: PickupItem[], parentKey: string): Promise<void> {
+  for (const item of items) {
+    if (item.jiraLinked !== false || !item.jiraIssueKey) continue;
+    await deps.jira.linkTo(parentKey, item.jiraIssueKey);
+    await changeItem(deps, item.id, (current) => ({ ...current, jiraLinked: true }));
+    item.jiraLinked = true;
+  }
 }
 
 export async function finishSend(deps: Deps, input: Payload<"finishSend">): Promise<Result<"finishSend">> {
@@ -150,6 +181,12 @@ export async function finishSend(deps: Deps, input: Payload<"finishSend">): Prom
 }
 
 export async function recreateSubtask(deps: Deps, itemId: string): Promise<Result<"recreateSubtask">> {
+  const found = await deps.store.get("pickup_items", itemId);
+  if (!found) throw new UserError("This pickup no longer exists.");
+  return withSend(deps, found.changeSetId, found.code, () => recreateNow(deps, itemId));
+}
+
+async function recreateNow(deps: Deps, itemId: string): Promise<Result<"recreateSubtask">> {
   const item = await deps.store.get("pickup_items", itemId);
   if (!item || !item.jiraMissing) throw new UserError("This pickup already has its Jira item.");
   const production = await getProduction(deps, item.productionId);
@@ -162,7 +199,8 @@ export async function recreateSubtask(deps: Deps, itemId: string): Promise<Resul
     parentKey = await parentFor(deps, production, { ...changeSet, sends }, item.code, 1);
   }
   const key = await deps.jira.create(issueFor(production, item, parentKey));
-  if (!production.jira.subtaskTypeId) await deps.jira.linkTo(parentKey, key);
-  await saveKey(deps, production, item, key);
+  const linked = production.jira.subtaskTypeId !== null;
+  await saveKey(deps, production, item, key, linked);
+  await linkWaiting(deps, [{ ...item, jiraIssueKey: key, jiraLinked: linked }], parentKey);
   return { ok: true };
 }

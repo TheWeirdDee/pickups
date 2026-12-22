@@ -144,6 +144,8 @@ export interface Production {
   productionPageId: string | null;
   nextChangeSet: number;
   nextLine: number;
+  /** The master save in progress. `parts` is set once its journal is complete. */
+  saving?: { token: string; at: string; parts: number } | null;
   /** Line the practice production points people to first. */
   highlightLineId: string | null;
 }
@@ -171,6 +173,8 @@ export interface LanguageSend {
   pageUrl: string | null;
   spreadsheetAttached: boolean;
   finishedAt: string | null;
+  /** The send step in progress, so two people never create the same Jira work. */
+  claim?: { token: string; at: string } | null;
 }
 
 export interface ChangeSet {
@@ -209,6 +213,8 @@ export interface PickupItem {
   overruleReason: string | null;
   jiraIssueKey: string | null;
   jiraMissing: boolean;
+  /** False while a separate task still needs its link to the parent. */
+  jiraLinked?: boolean;
   /** Set when a later change set covers the same line before this one was sent. */
   carriedInto: string | null;
 }

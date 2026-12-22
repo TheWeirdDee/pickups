@@ -29,7 +29,16 @@ export class FakeJira implements JiraClient {
   async childrenOf(parentKey: string) {
     return [...this.issues].filter(([, issue]) => issue.parentKey === parentKey).map(([key, issue]) => ({ key, summary: issue.summary }));
   }
-  async linkTo(): Promise<void> { /* links are not modelled */ }
+  readonly links: [parentKey: string, key: string][] = [];
+  /** Refuses this many links, then works again. */
+  linkFailures = 0;
+  async linkTo(parentKey: string, key: string): Promise<void> {
+    if (this.linkFailures > 0) {
+      this.linkFailures -= 1;
+      throw new Error("link refused");
+    }
+    this.links.push([parentKey, key]);
+  }
   async states(keys: string[]) {
     return { done: keys.filter((key) => this.issues.get(key)?.done), missing: keys.filter((key) => !this.issues.has(key)) };
   }
