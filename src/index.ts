@@ -14,7 +14,7 @@ const store = new SqlStore();
 
 export function forgeDeps(accountId: string): Deps {
   return {
-    store, accountId, jira: new ForgeJira(), confluence: new ForgeConfluence(), graph: new ForgeGraph(),
+    store, accountId, jira: new ForgeJira(), confluence: new ForgeConfluence(), graph: new ForgeGraph(accountId),
     now: () => new Date().toISOString(), newId: () => randomBytes(5).toString("hex"),
   };
 }
