@@ -1,0 +1,127 @@
+modules:
+  global:fullPage:
+    - key: pickups-page
+      title: Pickups
+      routePrefix: pickups
+      resource: main
+      resolver:
+        function: resolver
+  rovo:agent:
+    - key: pickups-agent
+      name: Pickups
+      description: Proposes which recorded lines need re-recording when a master script changes, with a reason and a draft that fits the time limit.
+      prompt: resource:agent-resource;agent-prompt.txt
+      conversationStarters:
+        - Review the open change set for French
+        - Which languages are behind the master?
+        - What does change set CS-2 cost?
+      actions:
+        - get-pickup-queue
+        - get-line-context
+        - propose-verdict
+      skills:
+        - pickup-verdict
+  rovo:skill:
+    - key: pickup-verdict
+      source:
+        dir: skills/pickup-verdict
+      dependencies:
+        tools:
+          - get-pickup-queue
+          - get-line-context
+          - propose-verdict
+  action:
+    - key: get-pickup-queue
+      name: Get pickup queue
+      function: get-pickup-queue-fn
+      actionVerb: GET
+      description: Lists changed lines that still need a proposal for one language. Without a language, returns languages behind the master, change sets and costs.
+      inputs:
+        changeSetId:
+          title: Change set
+          type: string
+          required: false
+          description: The change set ID exactly as given in the request, or a name such as CS-2. Leave out for an overview.
+        language:
+          title: Language
+          type: string
+          required: false
+          description: Language name or code, such as French or fr. Leave out for an overview of every language.
+    - key: get-line-context
+      name: Get line context
+      function: get-line-context-fn
+      actionVerb: GET
+      description: Returns one changed line for one language, with master text before and after, the recorded translation, duration limit, note and neighbouring lines.
+      inputs:
+        pickupItemId:
+          title: Pickup item
+          type: string
+          required: true
+          description: The pickupItemId returned by the pickup queue.
+    - key: propose-verdict
+      name: Propose verdict
+      function: propose-verdict-fn
+      actionVerb: CREATE
+      description: Stores a proposed verdict for one changed line in one language. A person approves or overrules it in Pickups.
+      inputs:
+        pickupItemId:
+          title: Pickup item
+          type: string
+          required: true
+          description: The pickupItemId returned by the pickup queue.
+        verdict:
+          title: Verdict
+          type: string
+          required: true
+          description: Either re_record or no_change.
+        reason:
+          title: Reason
+          type: string
+          required: true
+          description: One plain sentence saying what changed and why it does or does not matter in this language.
+        draftText:
+          title: Draft text
+          type: string
+          required: false
+          description: The new spoken line in the target language. Required when the verdict is re_record.
+  sql:
+    - key: main
+      engine: mysql
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: get-pickup-queue-fn
+      handler: index.getPickupQueue
+    - key: get-line-context-fn
+      handler: index.getLineContext
+    - key: propose-verdict-fn
+      handler: index.proposeVerdictAction
+resources:
+  - key: main
+    path: static/app/dist
+  - key: agent-resource
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - write:confluence-file
+    - read:graph:team:atlassian
+    - read:graph:user:atlassian
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: true
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
