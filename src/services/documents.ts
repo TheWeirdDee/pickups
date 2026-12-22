@@ -1,4 +1,5 @@
 import type { ChangeSet, MasterLine, PickupItem, Production } from "../core/types";
+import { changeNote } from "../core/note";
 import { changeSetName } from "./deps";
 
 type Adf = Record<string, unknown>;
@@ -78,11 +79,6 @@ export function pickupTable(production: Production, code: string, items: readonl
     return [...cells, item.before, changeNote(item)];
   });
   return { headers, rows };
-}
-
-export function changeNote(item: Pick<PickupItem, "before" | "after" | "changeSetId">): string {
-  const set = /CS-\d+$/.exec(item.changeSetId)?.[0] ?? "";
-  return item.before === item.after ? `${set}: speaker or limit changed` : `${set}: master text changed`;
 }
 
 export function pageTitle(production: Production, language: string, changeSet: ChangeSet): string {
