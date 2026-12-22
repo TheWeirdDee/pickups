@@ -33,4 +33,4 @@ The deployed version was reported by the Forge CLI as eligible for the Runs on A
 
 ## Automated tests
 
-58 tests cover matching, changes, cost, pinning, imports, sending, teams and the practice data. CI runs lint, types, tests and the build on every push to `main`.
+61 tests cover matching, changes, cost, pinning, imports, sending, teams, personal data and the practice data. CI runs lint, types, tests and the build on every push to `main`.

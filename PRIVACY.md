@@ -22,10 +22,20 @@ Only to run Pickups: to show who made each decision, to route work, and to work 
 
 If the app fails, Atlassian keeps an error log that the developer can read to fix the problem.
 
+## Changed and closed accounts
+
+Once a week Pickups reports to Atlassian which account IDs it stores. If a person closes their Atlassian account, Pickups erases their ID and name. If they change their name, Pickups updates it.
+
 ## Deleting data
 
-Delete a production in its Settings to remove its scripts, decisions and names from Pickups. To have anything else removed or corrected, contact the developer.
+Delete a production in its Settings to remove its scripts, decisions and names from Pickups. Jira work and Confluence pages stay on your site, except those made by the practice production, which are removed with it.
+
+You can ask what Pickups stores about you, or ask for it to be corrected or erased, by contacting the developer. An admin can uninstall Pickups at any time.
+
+## Changes
+
+Changes to this policy are published on this page with a new date.
 
 ## Contact
 
-https://github.com/TheWeirdDee
+Open an issue at https://github.com/TheWeirdDee/pickups/issues or use https://github.com/TheWeirdDee. Do not put script text or personal details in a public issue.

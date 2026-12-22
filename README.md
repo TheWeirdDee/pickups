@@ -36,11 +36,12 @@ The full walk is in [docs/JUDGES.md](docs/JUDGES.md).
 | `rovo:agent` | The Pickups agent, opened from a change set or from Rovo Chat |
 | `action` | `get-pickup-queue`, `get-line-context`, `propose-verdict` |
 | `rovo:skill` | `pickup-verdict`, the procedure for judging one line |
+| `scheduledTrigger` | A weekly report of stored account IDs to Atlassian, which erases closed accounts |
 | `sql` | Productions, lines, change sets, pickups and proposals |
 
 Teams and their members come from the Teamwork Graph curated queries `atlassianUserInTeams` and `atlassianTeamMembers`, called as the signed-in person. If the graph returns no teams, routing is done by hand.
 
-The app has no external backend and declares no outbound network access. Script data stays inside Atlassian. What is stored and how to delete it is in [PRIVACY.md](PRIVACY.md).
+The app has no external backend and declares no outbound network access. Script data stays inside Atlassian. What is stored and how to delete it is in [PRIVACY.md](PRIVACY.md), and the terms are in [TERMS.md](TERMS.md).
 
 ## What the agent can and cannot do
 
