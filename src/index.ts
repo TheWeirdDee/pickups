@@ -1,3 +1,4 @@
+import { privacy } from "@forge/api";
 import Resolver from "@forge/resolver";
 import { randomBytes } from "node:crypto";
 import type { Deps } from "./services/deps";
@@ -7,6 +8,8 @@ import { SqlStore } from "./store/sql";
 import { ForgeJira } from "./jira/client";
 import { ForgeConfluence } from "./confluence/client";
 import { ForgeGraph } from "./graph/teams";
+import { currentName } from "./jira/people";
+import { refreshPeople } from "./services/privacy";
 
 export { getLineContext, getPickupQueue, proposeVerdictAction } from "./actions/index";
 
@@ -37,3 +40,7 @@ for (const name of callNames) {
 }
 
 export const handler = resolver.getDefinitions();
+
+/** Weekly: tells Atlassian whose names are stored, and erases or refreshes them when asked. */
+export const reportPeople = (): Promise<void> =>
+  refreshPeople({ store, currentName, report: (accounts) => privacy.reportPersonalData(accounts) });

@@ -104,7 +104,14 @@ modules:
   sql:
     - key: main
       engine: mysql
+  scheduledTrigger:
+    - key: report-people
+      function: report-people-fn
+      interval: week
   function:
+    - key: report-people-fn
+      handler: index.reportPeople
+      timeoutSeconds: 300
     - key: resolver
       handler: index.handler
     - key: get-pickup-queue-fn
@@ -130,6 +137,7 @@ permissions:
     - write:confluence-file
     - read:graph:team:atlassian
     - read:graph:user:atlassian
+    - report:personal-data
   content:
     styles:
       - unsafe-inline
