@@ -81,7 +81,9 @@ del { color: var(--ds-text-danger, #ae2e24); background: var(--ds-background-dan
 @media (max-width: 1000px) {
   .matrix.with-side { flex-direction: column-reverse; } .side { flex: none; max-height: none; } .pickup-body { grid-template-columns: 1fr; gap: 12px; } .decision { border: 0; padding: 0; } .matrix.with-side .grid-scroll { height: 360px; } main { padding: 16px; }
 }
+button.start-note { padding: 4px 0; border: 0; background: none; font-family: inherit; text-align: start; text-decoration: underline; cursor: pointer; }
 @media (max-width: 700px) {
+  .matrix.with-side .side { position: fixed; inset: 0; z-index: 5; border-radius: 0; overflow-y: auto; }
   .routing thead { display: none; } .routing tr, .routing td { display: block; } .routing tr { padding: 8px 0 12px; border-bottom: 1px solid var(--line); } .routing td { border: 0; padding: 4px 0; }
   .routing td:first-child { font-weight: 600; } .routing td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 }

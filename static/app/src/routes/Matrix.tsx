@@ -79,7 +79,7 @@ const MatrixRow = memo(function MatrixRow({ row, index, top, languages, columns,
         {locked ? (
           <button type="button" className="cell-text script master" dir="auto" onClick={() => actions.edit(row.id)}>{row.text}</button>
         ) : <EditableText value={row.text} label={copy.matrix.columns.master} onSave={(next) => actions.saveMaster(row, { text: next })} />}
-        {start && <span className="start-note">{copy.matrix.start}</span>}
+        {start && (locked ? <button type="button" className="start-note" onClick={() => actions.edit(row.id)}>{copy.matrix.start}</button> : <span className="start-note">{copy.matrix.start}</span>)}
       </span>
       <span role="cell">
         {locked ? (row.limit ? copy.common.seconds(row.limit) : "") : (

@@ -34,7 +34,11 @@ export function LineEditor({ line, drafted, onClose, onReload, onDraft }: Props)
   const [notes, setNotes] = useState(drafted?.notes ?? line.notes);
   const [conflict, setConflict] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => area.current?.focus(), []);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    area.current?.focus();
+    panel.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   const seconds = limit.trim() === "" ? null : limit.trim() === base.limit ? base.limit : parseSeconds(limit);
   const badLimit = limit.trim() !== "" && seconds === null;
@@ -57,7 +61,7 @@ export function LineEditor({ line, drafted, onClose, onReload, onDraft }: Props)
   });
 
   return (
-    <aside className="side" aria-label={copy.editor.title(line.lineId)} onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
+    <aside ref={panel} className="side" aria-label={copy.editor.title(line.lineId)} onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
       <div className="row spread">
         <Heading as="h2" size="medium">{copy.editor.title(line.lineId)}</Heading>
         <Button appearance="subtle" onClick={onClose}>{copy.common.close}</Button>
