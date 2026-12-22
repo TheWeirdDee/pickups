@@ -9,3 +9,4 @@ internal/
 .DS_Store
 coverage/
 static/app/dist/
+dist-harness/
