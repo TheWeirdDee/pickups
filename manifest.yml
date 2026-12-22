@@ -117,6 +117,13 @@ permissions:
     styles:
       - unsafe-inline
 app:
+  rovo:
+    tag: pickups
+    description: Decides which recorded voice-over lines need re-recording when a script changes
+    keywords:
+      - voice-over
+      - localization
+      - pickups
   runtime:
     name: nodejs24.x
   compatibility:
