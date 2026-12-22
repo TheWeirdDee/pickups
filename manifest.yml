@@ -123,5 +123,5 @@ app:
     jira:
       required: true
     confluence:
-      required: true
+      required: false
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
